@@ -1,0 +1,34 @@
+'use strict';
+// All examples are self-contained teaching simulations, not AI services or formal tests.
+const ia=document.getElementById('interactiveRoot');
+ia.innerHTML=`<div class="heading"><div><span class="eyebrow">EXPLORE · APPLY · REFLECT</span><h2>互動學習實驗室</h2><p>以三張圖的討論為基礎，試選方法、探索 RAG、體驗分支與自我檢核。操作皆在本機完成。</p></div></div>
+<div class="lab-grid">
+<article class="lab-card"><span class="lab-tag">01 教學方法選擇</span><h3>遇到困難，選擇合適的方法</h3><p>選擇主要教學困難，查看建議、學習證據與限制。</p><label for="need">目前的學習困難</label><select id="need"><option value="">請選擇一項</option><option value="base">基礎概念不清楚</option><option value="apply">知道概念，但不會運用</option><option value="group">小組合作與分工失衡</option><option value="self">學生難以自主推進</option></select><div id="methodResult" class="lab-result" aria-live="polite">先選一項學習困難。</div></article>
+<article class="lab-card"><span class="lab-tag">02 知識檢索流程</span><h3>點選 RAG 的每個環節</h3><p>以「查詢課程評分標準」為例，認識資料從哪裡來。</p><div id="ragBtns" class="button-row"><button data-rag="source">① 教材</button><button data-rag="prep">② 整理</button><button data-rag="search">③ 檢索</button><button data-rag="answer">④ 回答</button><button data-rag="check">⑤ 複核</button></div><div id="ragResult" class="lab-result" aria-live="polite">選擇一個步驟，查看具體內容。</div></article>
+<article class="lab-card"><span class="lab-tag">03 回饋分支示範</span><h3>適應性口說：文字模擬</h3><p>以下為預設文字分支，不錄音、不辨識、不評分，也不是正式測驗。</p><div id="speakBox"></div></article>
+<article class="lab-card"><span class="lab-tag">04 教學設計演練</span><h3>組織行為學：把問題變成任務</h3><p>案例：某小組常延誤報告，成員都覺得是別人沒做好。這是自編情境。</p><label for="designChoice">你會優先採取哪一項安排？</label><select id="designChoice"><option value="">請選擇</option><option value="case">先個人分析，再小組討論與提出改善方案</option><option value="tool">直接要求使用最新 AI 工具完成報告</option><option value="grade">只根據最終小組作品給每位學生同一分數</option></select><div id="designResult" class="lab-result" aria-live="polite">選擇後查看教學設計理由。</div></article>
+<article class="lab-card lab-wide"><span class="lab-tag">05 課堂試教流程</span><h3>90 分鐘：團隊溝通單元</h3><p>依可觀察成果、個人證據與形成性回饋設計。此為示範流程，可依班級條件調整。</p><div class="schedule"><button data-stage="0">0–10 問題</button><button data-stage="1">10–25 概念</button><button data-stage="2">25–40 分析</button><button data-stage="3">40–60 原型</button><button data-stage="4">60–75 回饋</button><button data-stage="5">75–90 修訂</button></div><div id="stageResult" class="lab-result" aria-live="polite">選取時間，查看教師安排與學生證據。</div></article>
+<article class="lab-card lab-wide"><span class="lab-tag">06 自我檢核</span><h3>理解檢核</h3><p>選擇答案後查看解析；這是自我練習，不會傳送成績。</p><div id="quizRoot"></div><button class="primary small" id="quizReset">重新作答</button></article>
+</div><div class="lab-note">教材依四份課程摘要、三張整理圖，以及本次討論擴充。教學示例為設計示範，尚無實施成效資料。圖示中無法辨識的縮寫仍待確認。請至「原文與來源」查閱既有摘要。</div>`;
+const methodInfo={base:'建議：清楚講解、示範與個人練習。證據：學生能以自己的話解釋概念並區分例子。限制：尚未理解前，不宜直接要求高難度專題。',apply:'建議：先用案例進行問題導向學習，再視需要發展專題。證據：學生能以概念解釋案例並提出有理由的方案。限制：應提供必要資料與概念鷹架。',group:'建議：先個人準備，再小組討論、角色輪替與同儕回饋。證據：個人短答、分工及團隊修訂紀錄。限制：團隊作品不能直接代表個人能力。',self:'建議：讓學生設定可達目標、選擇資源、定期自評與調整。證據：學習計畫、反思及修訂。限制：自主學習仍需必要支持，不等於放任自學。'};
+document.getElementById('need').addEventListener('change',e=>document.getElementById('methodResult').textContent=methodInfo[e.target.value]||'先選一項學習困難。');
+const ragInfo={source:'① 準備來源：以教師核定的最新課綱、評分表與授權講義為準，保留檔名和版本。',prep:'② 整理資料：常見做法是依段落分塊、建立索引；向量化是可選實作之一。只上傳文件不等於完整 RAG。',search:'③ 檢索：學生提出問題後，系統查找可能相關段落；可依設計使用關鍵字、語意檢索及重新排序。',answer:'④ 生成回答：以找到的內容回應並顯示來源；若資料不足，應明確說明。是否能做到，仍須由系統實作並測試。',check:'⑤ 核對與維護：回到原始評分表確認；定期測試找不到資料、舊版資料與錯誤答案等情況。RAG 不保證零錯誤。'};
+document.getElementById('ragBtns').addEventListener('click',e=>{let b=e.target.closest('[data-rag]');if(b)document.getElementById('ragResult').textContent=ragInfo[b.dataset.rag]});
+let speakStep=0;function renderSpeak(){const box=document.getElementById('speakBox');if(speakStep===0)box.innerHTML='<div class="lab-result"><strong>情境：</strong>請介紹你喜歡的一種團隊合作方式，並說明理由。</div><p>練習後，你想選擇哪種支持？</p><div class="button-row"><button data-speak="help">需要提示</button><button data-speak="next">嘗試追問</button></div>';else if(speakStep===1)box.innerHTML='<div class="lab-result"><strong>提示：</strong>我喜歡＿＿，因為＿＿。可以補充一個自己熟悉的例子。</div><div class="button-row"><button data-speak="next">再試一個追問</button><button data-speak="reset">重新開始</button></div>';else box.innerHTML='<div class="lab-result"><strong>追問：</strong>如果團隊成員不同意你的方法，你會如何回應？<br><br>自我檢查：是否有表達觀點、給出理由，並回應不同意見？</div><div class="button-row"><button data-speak="reset">重新開始</button></div>'}
+document.getElementById('speakBox').addEventListener('click',e=>{const b=e.target.closest('[data-speak]');if(!b)return;speakStep=b.dataset.speak==='help'?1:b.dataset.speak==='next'?2:0;renderSpeak()});renderSpeak();
+const designInfo={case:'較適合：保留個人判斷，再以概念分析原因、合作提出方案。可用個人短答和方案修訂紀錄作為證據。',tool:'先確認學習目標與概念理解，再選工具。直接使用工具產出，未必能看出學生是否理解問題。',grade:'團隊作品有價值，但無法單獨代表個人能力；應搭配個人分析、貢獻說明或新情境短答。'};
+document.getElementById('designChoice').addEventListener('change',e=>document.getElementById('designResult').textContent=designInfo[e.target.value]||'選擇後查看教學設計理由。');
+const stages=['閱讀溝通失誤案例，個人寫初步判斷。證據：個人問題描述。','教師說明溝通流程與障礙，提供例子。證據：學生回答概念問題。','個人分析後進行小組比較。證據：個人分析與小組共識。','小組提出改善做法，可用 AI 比較選項並記錄採用理由。證據：一頁原型。','交換作品，依共同規準給出具體回饋。證據：同儕回饋紀錄。','小組修訂並說明理由；最後個人回答新情境。證據：修訂版與個人短答。'];
+document.querySelector('.schedule').addEventListener('click',e=>{let b=e.target.closest('[data-stage]');if(b)document.getElementById('stageResult').textContent=stages[+b.dataset.stage]});
+const qs=[
+['要判斷學生是否真正理解，較有用的是？',['只看是否出席','個人新情境短答與作品證據','只看圖像是否美觀'],1,'新情境表現及個人證據能提供更直接的理解線索。'],
+['PBL 與 PjBL 的主要差異是？',['前者側重問題探究，後者通常發展持續性專題成果','兩者完全沒有共同點','前者只能使用 AI'],0,'兩者可以互補，均可連結問題與探究。'],
+['建立一份 KB.md 代表什麼？',['一定已建立完整 RAG','是一份可整理知識與來源的文件','代表 AI 已能自動執行所有任務'],1,'檔案可提供背景；檢索、執行及權限須另外實作。'],
+['何者對 PWA 的描述較準確？',['安裝後所有功能必定離線','PWA 只能做成單頁應用','安裝與離線能力依實作、裝置及瀏覽器而異'],2,'離線需另行設計及測試；雲端 AI 不能假定離線可用。'],
+['MVP 最主要的用途是？',['在有限範圍內測試核心構想並取得回饋','保證最終產品沒有錯誤','證明學生成效已經提升'],0,'MVP 供初步測試；學習成效仍需蒐集證據。'],
+['形成性評量最適合如何使用？',['僅在學期結束後排名','學習過程中提供回饋與修訂機會','只以出席率判斷理解'],1,'形成性評量支持學習過程中的調整。'],
+['RAG 回答有來源後，下一步是？',['完全不需查核','確認來源段落、版本與回答是否相符','直接把結果作為正式成績'],1,'檢索和生成都可能出錯，仍需核對原文。'],
+['自動口說回饋用於正式評量前，應？',['不必考慮辨識錯誤','只檢查版面設計','驗證評分、公平性與人工複核等程序'],2,'練習原型不等於正式測驗；應先評估適用性與公平性。']
+];
+function renderQuiz(){document.getElementById('quizRoot').innerHTML=qs.map((q,i)=>`<fieldset class="quiz-item"><legend>${i+1}. ${esc(q[0])}</legend>${q[1].map((o,j)=>`<button class="answer" data-q="${i}" data-a="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}<p class="quiz-feedback" id="q-feedback-${i}" aria-live="polite"></p></fieldset>`).join('')}
+document.getElementById('quizRoot').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;let i=+b.dataset.q,a=+b.dataset.a,q=qs[i];document.getElementById('q-feedback-'+i).textContent=(a===q[2]?'答對了。':'可以再想一想。')+q[3];b.closest('fieldset').querySelectorAll('.answer').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});document.getElementById('quizReset').addEventListener('click',renderQuiz);renderQuiz();
